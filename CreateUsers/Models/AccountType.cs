@@ -5,5 +5,6 @@ public enum AccountType
     Gogs,
     Gitea,
     SqlServer,
-    MySql
+    MySql,
+    PostgreSql
 }

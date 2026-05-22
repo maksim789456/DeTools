@@ -47,6 +47,14 @@
 ``MYSQL_CONNECTION_STRING``
 </details>
 
+<details>
+<summary>PostgreSQL</summary>
+
+Необходима учетная запись администратора (или аналогичная с правами на создание пользователей и баз данных).
+Строку для подключения в формате [connection string](https://www.connectionstrings.com/postgresql/) добавьте в переменную
+``POSTGRES_CONNECTION_STRING``
+</details>
+
 Так же поддерживается файлы ``.env`` формата. Пример: ([файлом](https://github.com/maksim789456/DeTools/blob/master/CreateUsers/.env.example))
 
 ```ini
@@ -55,5 +63,6 @@ GOGS_ADMIN_TOKEN = MY_COOL_API_KEY
 GOGS_EMAIL = de.test.ru
 SQLSERVER_CONNECTION_STRING = "Server=localhost;Database=master;User Id=sa;Password=MY_COOL_PASS;TrustServerCertificate=True"
 MYSQL_CONNECTION_STRING = "Server=localhost;Uid=root;Pwd=MY_COOL_PASS"
+POSTGRES_CONNECTION_STRING = "Host=localhost;Username=postgres;Password=MY_COOL_PASS"
 ```
 При каждом старте программа сама проверит наличие всех переменных окружения, доступность серверов и прав доступа.

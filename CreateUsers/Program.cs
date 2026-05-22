@@ -10,6 +10,7 @@ var gogs = new GogsManager();
 var gitea = new GiteaManager();
 var sqlServer = new SqlServerManager();
 var mysql = new MySqlManager();
+var postgres = new PostgreSqlManager();
 
 AnsiConsole.Clear();
 var checkRes = await AnsiConsole.Status().StartAsync("Проверяем сервера и доступы", async _ =>
@@ -26,8 +27,12 @@ var checkRes = await AnsiConsole.Status().StartAsync("Проверяем сер�
     var mysqlRes = await mysql.CheckAccess();
     AnsiConsole.MarkupLine(mysqlRes.Item1 ? "[green]✓ MySql доступен[/]" : $"[red]{mysqlRes.Item2}[/]");
 
+    var postgresRes = await postgres.CheckAccess();
+    AnsiConsole.MarkupLine(postgresRes.Item1 ? "[green]✓ PostgreSql доступен[/]" : $"[red]{postgresRes.Item2}[/]");
+
     var anyGit = gogsRes.Item1 || giteaRes.Item1;
-    if (anyGit && sqlServerRes.Item1 && mysqlRes.Item1) return true;
+    var anyDb = sqlServerRes.Item1 || mysqlRes.Item1 || postgresRes.Item1;
+    if (anyGit &&  anyDb) return true;
     AnsiConsole.MarkupLine("[red]Один из серверов недоступен или не хватает прав[/]");
     return false;
 });
@@ -51,6 +56,7 @@ var tasks = users
             AccountType.Gitea => gitea,
             AccountType.SqlServer => sqlServer,
             AccountType.MySql => mysql,
+            AccountType.PostgreSql => postgres,
             _ => throw new ArgumentOutOfRangeException()
         };
 
@@ -80,4 +86,5 @@ AnsiConsole.MarkupLine($"[green] Логины и пароли пользоват
 
 sqlServer.Dispose();
 mysql.Dispose();
+postgres.Dispose();
 return 0;
