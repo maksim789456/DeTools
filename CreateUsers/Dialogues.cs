@@ -9,7 +9,11 @@ public static class Dialogues
     public static string AskGroupName()
     {
         var groupName = AnsiConsole.Prompt(new TextPrompt<string>("Название группы:"));
-        return Transliteration.CyrillicToLatin(groupName, Language.Russian).Replace('-', '_').ToUpper();
+        return Transliteration.CyrillicToLatin(groupName, Language.Russian)
+            .Replace('-', '_')
+            .Replace("'", "")
+            .Replace("`", "")
+            .ToUpper();
     }
 
     public static List<AccountType> AskAccountTypes(IList<AccountType> accountTypes) => AnsiConsole.Prompt(
