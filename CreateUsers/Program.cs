@@ -16,7 +16,7 @@ var services = new Dictionary<AccountType, IAccountManager>
 };
 
 AnsiConsole.Clear();
-var checkRes = await AnsiConsole.Status().StartAsync("Проверяем сервера и доступы", async _ =>
+await AnsiConsole.Status().StartAsync("Проверяем сервера и доступы", async _ =>
 {
     var anyFailed = false;
     foreach (var (accountType, manager) in services)
@@ -33,12 +33,11 @@ var checkRes = await AnsiConsole.Status().StartAsync("Проверяем сер�
         AnsiConsole.MarkupLine($"[green]✓ {manager.Name} доступен[/]");
     }
 
-    if (!anyFailed) return true;
-    AnsiConsole.MarkupLine("[red]Один из серверов недоступен или не хватает прав[/]");
-    return false;
+    if (anyFailed)
+    {
+        AnsiConsole.MarkupLine("[red]Один из серверов недоступен или не хватает прав[/]");
+    }
 });
-if (!checkRes)
-    return 1;
 
 var groupName = Dialogues.AskGroupName();
 Console.WriteLine(groupName);
