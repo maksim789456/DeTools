@@ -18,11 +18,14 @@ public sealed class GiteaCreateUserRequest
     [JsonPropertyName("password")] public string Password { get; set; } = string.Empty;
     [JsonPropertyName("email")] public string Email { get; set; } = string.Empty;
     [JsonPropertyName("send_notify")] public bool SendNotify => false;
-    [JsonPropertyName("must_change_password")] public bool MustChangePass => false;
+
+    [JsonPropertyName("must_change_password")]
+    public bool MustChangePass => false;
+
     [JsonPropertyName("visibility")] public string Visibility => "private";
 }
 
-public class GiteaManager: IAccountManager
+public class GiteaManager : IAccountManager
 {
     public string Name => "Gitea";
 
@@ -62,7 +65,11 @@ public class GiteaManager: IAccountManager
             using var gogsAdminRes =
                 await _httpClient.GetAsync(new Uri(_giteaUri, "/api/v1/admin/cron"));
             if (gogsAdminRes.StatusCode == HttpStatusCode.Forbidden)
-                return (false, "Некорректный ключ администратора");
+                return (false, "Gitea: некорректный ключ администратора");
+
+            if (giteaAliveRes.Headers.TryGetValues("Set-Cookie", out var cookies)
+                && cookies.Any(x => x.Contains("i_like_gogs", StringComparison.OrdinalIgnoreCase)))
+                return (false, "Данный сервер не является Gitea");
         }
         catch (Exception e)
         {

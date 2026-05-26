@@ -68,8 +68,12 @@ public class GogsManager : IAccountManager
 
             using var gogsAdminRes =
                 await _httpClient.GetAsync(new Uri(_gogsUri, "/api/v1/admin/teams/-1/members"));
-            if (gogsAdminRes.StatusCode == HttpStatusCode.Forbidden)
-                return (false, "Некорректный ключ администратора");
+            if (gogsAdminRes.StatusCode is HttpStatusCode.Forbidden or HttpStatusCode.Unauthorized)
+                return (false, "Gogs: Некорректный ключ администратора");
+
+            if (gogsAliveRes.Headers.TryGetValues("Set-Cookie", out var cookies)
+                && cookies.Any(x => x.Contains("i_like_gitea", StringComparison.OrdinalIgnoreCase)))
+                return (false, "Данный сервер не является Gogs");
         }
         catch (Exception e)
         {
