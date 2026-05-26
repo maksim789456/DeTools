@@ -1,6 +1,8 @@
 using System.ComponentModel;
 using System.Reflection;
 using System.Security.Cryptography;
+using System.Text.RegularExpressions;
+using CreateUsers.Models;
 
 namespace CreateUsers;
 
@@ -34,5 +36,20 @@ public class Utils
         }
 
         return new string(result);
+    }
+
+    private static readonly Regex HostRegex = new(
+        @"(?:server|host|data source|addr|address|network address)\s*=\s*(?:tcp:)?(?<host>[^\\;,]+)",
+        RegexOptions.IgnoreCase | RegexOptions.Compiled
+    );
+
+    public static string? ExtractHostFromConnectionString(string connectionString)
+    {
+        if (string.IsNullOrWhiteSpace(connectionString))
+            return null;
+
+        var match = HostRegex.Match(connectionString);
+
+        return !match.Success ? null : match.Groups["host"].Value.Trim();
     }
 }

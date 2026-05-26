@@ -10,6 +10,8 @@ public partial class MySqlManager : IDatabaseManager, IAsyncDisposable
     public string Name => "MySql";
     public string DumpName => Name;
 
+    public string Host => Utils.ExtractHostFromConnectionString(_mySqlConnectionString) ?? "";
+
     private readonly string _mySqlConnectionString = Env.GetString("MYSQL_CONNECTION_STRING");
     private MySqlConnection _connection = null!;
 
@@ -145,7 +147,7 @@ public partial class MySqlManager : IDatabaseManager, IAsyncDisposable
 
     public string MakeConnectionString(User user)
     {
-        return $"";
+        return $"Server={Host};Port=3306;Database={user.Username};Uid={user.Username};Pwd={user.Password};";
     }
 
     public void Dispose()

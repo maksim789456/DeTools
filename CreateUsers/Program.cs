@@ -74,13 +74,19 @@ var sb = new StringBuilder();
 foreach (var user in users)
 {
     sb.AppendLine(new string('=', 20));
+    if (user.Fio != null)
+        sb.AppendLine($"{user.Fio.Lastname} {user.Fio.Firstname} {user.Fio.Middlename}");
     sb.AppendLine($"Логин: {user.Username}");
-    sb.AppendLine($"Пароль: {user.Username}");
+    sb.AppendLine($"Пароль: {user.Password}");
     sb.AppendLine();
     sb.AppendLine("Сервисы:");
     foreach (var accountType in accountTypes)
     {
-        sb.AppendLine($"{services[accountType].DumpName}: ");
+        var service = services[accountType];
+        var str = $"{service.DumpName}: {service.Host}";
+        if (service is IDatabaseManager _)
+            str += $" База данных: {user.Username}";
+        sb.AppendLine(str);
     }
 
     sb.AppendLine();

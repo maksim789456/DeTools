@@ -30,6 +30,8 @@ public class GiteaManager : IAccountManager
     public string Name => "Gitea";
     public string DumpName => "Git";
 
+    public string Host => _giteaUrl;
+
     private readonly string _giteaUrl = Env.GetString("GITEA_URL");
     private readonly string _gitEmail = Env.GetString("GIT_EMAIL", "de.test.ru");
     private Uri _giteaUri = null!;
