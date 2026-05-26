@@ -1,6 +1,6 @@
 namespace CreateUsers.Models;
 
-public interface IDatabaseManager : IAccountManager
+public interface IDatabaseManager : IAccountManager, IDisposable
 {
     public Task<IReadOnlyList<string>> GetDatabases(string? prefix);
     public Task<bool> CreateDatabase(string name);

@@ -12,10 +12,10 @@ public static class Dialogues
         return Transliteration.CyrillicToLatin(groupName, Language.Russian).Replace('-', '_').ToUpper();
     }
 
-    public static List<AccountType> AskAccountTypes() => AnsiConsole.Prompt(
+    public static List<AccountType> AskAccountTypes(IList<AccountType> accountTypes) => AnsiConsole.Prompt(
         new MultiSelectionPrompt<AccountType>()
             .Title("Выберете где создавать аккаунты:")
-            .AddChoices(Enum.GetValues<AccountType>().Cast<AccountType>())
+            .AddChoices(accountTypes)
             .Select(AccountType.Gogs)
             .Select(AccountType.MySql)
             .Select(AccountType.SqlServer)

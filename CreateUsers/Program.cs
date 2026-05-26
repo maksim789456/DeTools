@@ -6,33 +6,34 @@ using Spectre.Console;
 
 Env.Load();
 
-var gogs = new GogsManager();
-var gitea = new GiteaManager();
-var sqlServer = new SqlServerManager();
-var mysql = new MySqlManager();
-var postgres = new PostgreSqlManager();
+var services = new Dictionary<AccountType, IAccountManager>
+{
+    { AccountType.Gogs, new GogsManager() },
+    { AccountType.Gitea, new GiteaManager() },
+    { AccountType.SqlServer, new SqlServerManager() },
+    { AccountType.MySql, new MySqlManager() },
+    { AccountType.PostgreSql, new PostgreSqlManager() },
+};
 
 AnsiConsole.Clear();
 var checkRes = await AnsiConsole.Status().StartAsync("Проверяем сервера и доступы", async _ =>
 {
-    var gogsRes = await gogs.CheckAccess();
-    AnsiConsole.MarkupLine(gogsRes.Item1 ? "[green]✓ Gogs доступен[/]" : $"[red]{gogsRes.Item2}[/]");
+    var anyFailed = false;
+    foreach (var (accountType, manager) in services)
+    {
+        var res = await manager.CheckAccess();
+        if (!res.Item1)
+        {
+            AnsiConsole.MarkupLine($"[red]{res.Item2}[/]");
+            services.Remove(accountType);
+            anyFailed = true;
+            continue;
+        }
 
-    var giteaRes = await gitea.CheckAccess();
-    AnsiConsole.MarkupLine(giteaRes.Item1 ? "[green]✓ Gitea доступен[/]" : $"[red]{giteaRes.Item2}[/]");
+        AnsiConsole.MarkupLine($"[green]✓ {manager.Name} доступен[/]");
+    }
 
-    var sqlServerRes = await sqlServer.CheckAccess();
-    AnsiConsole.MarkupLine(sqlServerRes.Item1 ? "[green]✓ SqlServer доступен[/]" : $"[red]{sqlServerRes.Item2}[/]");
-
-    var mysqlRes = await mysql.CheckAccess();
-    AnsiConsole.MarkupLine(mysqlRes.Item1 ? "[green]✓ MySql доступен[/]" : $"[red]{mysqlRes.Item2}[/]");
-
-    var postgresRes = await postgres.CheckAccess();
-    AnsiConsole.MarkupLine(postgresRes.Item1 ? "[green]✓ PostgreSql доступен[/]" : $"[red]{postgresRes.Item2}[/]");
-
-    var anyGit = gogsRes.Item1 || giteaRes.Item1;
-    var anyDb = sqlServerRes.Item1 || mysqlRes.Item1 || postgresRes.Item1;
-    if (anyGit &&  anyDb) return true;
+    if (!anyFailed) return true;
     AnsiConsole.MarkupLine("[red]Один из серверов недоступен или не хватает прав[/]");
     return false;
 });
@@ -45,23 +46,11 @@ Console.WriteLine(groupName);
 var users = Dialogues.MakeUsers(groupName);
 Dialogues.PrintUsers(users);
 
-var accountTypes = Dialogues.AskAccountTypes();
+var accountTypes = Dialogues.AskAccountTypes(services.Keys.ToArray());
 
 var tasks = users
     .SelectMany(user => accountTypes.Select(accountType =>
-    {
-        IAccountManager manager = accountType switch
-        {
-            AccountType.Gogs => gogs,
-            AccountType.Gitea => gitea,
-            AccountType.SqlServer => sqlServer,
-            AccountType.MySql => mysql,
-            AccountType.PostgreSql => postgres,
-            _ => throw new ArgumentOutOfRangeException()
-        };
-
-        return (manager, user);
-    }))
+        (manager: services[accountType], user)))
     .ToList();
 
 foreach (var task in tasks)
@@ -84,7 +73,9 @@ var exportFilename = $"{groupName}_users.csv";
 File.WriteAllLines(exportFilename, users.Select(u => $"{groupName},{u.Username},{u.Password}"));
 AnsiConsole.MarkupLine($"[green] Логины и пароли пользователей выгружены в {exportFilename}[/]");
 
-sqlServer.Dispose();
-mysql.Dispose();
-postgres.Dispose();
+foreach (var manager in services.Values)
+{
+    (manager as IDatabaseManager)?.Dispose();
+}
+
 return 0;
