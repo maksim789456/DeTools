@@ -5,9 +5,10 @@ using MySql.Data.MySqlClient;
 
 namespace CreateUsers.Managers;
 
-public partial class MySqlManager : IDatabaseManager, IDisposable, IAsyncDisposable
+public partial class MySqlManager : IDatabaseManager, IAsyncDisposable
 {
     public string Name => "MySql";
+    public string DumpName => Name;
 
     private readonly string _mySqlConnectionString = Env.GetString("MYSQL_CONNECTION_STRING");
     private MySqlConnection _connection = null!;
@@ -140,6 +141,11 @@ public partial class MySqlManager : IDatabaseManager, IDisposable, IAsyncDisposa
         await using var cmd = _connection.CreateCommand();
         cmd.CommandText = $"DROP DATABASE IF EXISTS `{name}`";
         return await cmd.ExecuteNonQueryAsync() >= 0;
+    }
+
+    public string MakeConnectionString(User user)
+    {
+        return $"";
     }
 
     public void Dispose()

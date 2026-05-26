@@ -1,4 +1,5 @@
-﻿using CreateUsers;
+﻿using System.Text;
+using CreateUsers;
 using CreateUsers.Managers;
 using CreateUsers.Models;
 using DotNetEnv;
@@ -68,8 +69,34 @@ foreach (var task in tasks)
 }
 
 AnsiConsole.MarkupLine("[green]✓ Все пользователи/БД созданы[/]");
-var exportFilename = $"{groupName}_users.csv";
-File.WriteAllLines(exportFilename, users.Select(u => $"{groupName},{u.Username},{u.Password}"));
+
+var sb = new StringBuilder();
+foreach (var user in users)
+{
+    sb.AppendLine(new string('=', 20));
+    sb.AppendLine($"Логин: {user.Username}");
+    sb.AppendLine($"Пароль: {user.Username}");
+    sb.AppendLine();
+    sb.AppendLine("Сервисы:");
+    foreach (var accountType in accountTypes)
+    {
+        sb.AppendLine($"{services[accountType].DumpName}: ");
+    }
+
+    sb.AppendLine();
+    sb.AppendLine("Строки подключения:");
+    foreach (var accountType in accountTypes)
+    {
+        if (services[accountType] is IDatabaseManager dbManager)
+        {
+            sb.AppendLine($"{dbManager.DumpName}: {dbManager.MakeConnectionString(user)}");
+        }
+    }
+    sb.AppendLine(new string('=', 20));
+    sb.AppendLine();
+}
+var exportFilename = $"{groupName}_users.txt";
+File.WriteAllText(exportFilename, sb.ToString());
 AnsiConsole.MarkupLine($"[green] Логины и пароли пользователей выгружены в {exportFilename}[/]");
 
 foreach (var manager in services.Values)

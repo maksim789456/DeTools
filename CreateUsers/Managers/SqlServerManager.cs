@@ -4,9 +4,10 @@ using Microsoft.Data.SqlClient;
 
 namespace CreateUsers.Managers;
 
-public class SqlServerManager : IDatabaseManager, IDisposable, IAsyncDisposable
+public class SqlServerManager : IDatabaseManager, IAsyncDisposable
 {
     public string Name => "SqlServer";
+    public string DumpName => "Sql Server";
 
     private readonly string _sqlServerConnectionString = Env.GetString("SQLSERVER_CONNECTION_STRING");
     private SqlConnection _connection = null!;
@@ -212,6 +213,11 @@ public class SqlServerManager : IDatabaseManager, IDisposable, IAsyncDisposable
         {
             return false;
         }
+    }
+
+    public string MakeConnectionString(User user)
+    {
+        return $"";
     }
 
     private static string EscapeIdentifier(string value)

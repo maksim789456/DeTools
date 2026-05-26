@@ -5,9 +5,10 @@ using Npgsql;
 
 namespace CreateUsers.Managers;
 
-public partial class PostgreSqlManager : IDatabaseManager, IDisposable, IAsyncDisposable
+public partial class PostgreSqlManager : IDatabaseManager, IAsyncDisposable
 {
     public string Name => "PostgreSql";
+    public string DumpName => Name;
 
     private readonly string _postgreSqlConnectionString = Env.GetString("POSTGRES_CONNECTION_STRING");
     private NpgsqlConnection _connection = null!;
@@ -132,6 +133,11 @@ public partial class PostgreSqlManager : IDatabaseManager, IDisposable, IAsyncDi
         cmd.CommandText = "DROP DATABASE IF EXISTS \"" + name + "\"";
         await cmd.ExecuteNonQueryAsync();
         return true;
+    }
+
+    public string MakeConnectionString(User user)
+    {
+        return $"User ID={user.Username};Password={user.Password};Host=localhost;Port=5432;Database={user.Username};Pooling=true;Min Pool Size=0;Max Pool Size=100;Connection Lifetime=0;\n";
     }
 
     public void Dispose()

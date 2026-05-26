@@ -28,6 +28,7 @@ public sealed class GiteaCreateUserRequest
 public class GiteaManager : IAccountManager
 {
     public string Name => "Gitea";
+    public string DumpName => "Git";
 
     private readonly string _giteaUrl = Env.GetString("GITEA_URL");
     private readonly string _gitEmail = Env.GetString("GIT_EMAIL", "de.test.ru");

@@ -32,6 +32,7 @@ public sealed class GogsCreateUserRequest
 public class GogsManager : IAccountManager
 {
     public string Name => "Gogs";
+    public string DumpName => "Git";
 
     private readonly string _gogsUrl = Env.GetString("GOGS_URL");
     private readonly string _gogsEmail = Env.GetString("GIT_EMAIL", "de.test.ru");
