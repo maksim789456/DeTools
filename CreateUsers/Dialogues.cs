@@ -30,9 +30,18 @@ public static class Dialogues
         var table = new Table();
         table.AddColumn("Логин");
         table.AddColumn("Пароль");
+        if (users.Any(x => x.Fio != null))
+        {
+            table.AddColumn("Фамилия");
+            table.AddColumn("Имя");
+            table.AddColumn("Отчество");
+        }
 
         foreach (var user in users)
-            table.AddRow(user.Username, user.Password);
+            table.AddRow(user.Fio != null
+                ? [user.Username, user.Password, user.Fio.Lastname, user.Fio.Firstname, user.Fio.Middlename]
+                : [user.Username, user.Password]);
+
         AnsiConsole.Write(table);
     }
 
@@ -59,9 +68,13 @@ public static class Dialogues
                 var lines = File.ReadLines(groupListFilepath);
                 users.AddRange(lines.Where(x => !string.IsNullOrWhiteSpace(x))
                     .Select(x => x.Split(','))
-                    .Select(x => x[0])
-                    .Select(x => Transliteration.CyrillicToLatin(x, Language.Russian))
-                    .Select(x => new User($"{groupName}_{x}", Utils.GeneratePassword()))
+                    .Select(x => new Fio(x[0], x[1], x[2]))
+                    .Select(x => (
+                        username: Transliteration.CyrillicToLatin($"{x.Lastname}_{x.Firstname[0]}_{x.Middlename[0]}",
+                            Language.Russian),
+                        fio: x)
+                    )
+                    .Select(x => new User($"{groupName}_{x.username}", Utils.GeneratePassword(), x.fio))
                 );
                 break;
             default:
