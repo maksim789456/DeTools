@@ -10,7 +10,7 @@ public class SqlServerManager : IDatabaseManager, IAsyncDisposable
     public string DumpName => "Sql Server";
 
     public string Host => Env.GetString("SQLSERVER_HOST") ?? Utils.ExtractHostFromConnectionString(_sqlServerConnectionString) ?? "";
-    public string Port => "1433";
+    public string Port => Env.GetString("SQLSERVER_PORT") ?? "1433";
 
     private readonly string _sqlServerConnectionString = Env.GetString("SQLSERVER_CONNECTION_STRING");
     private SqlConnection _connection = null!;
@@ -221,7 +221,7 @@ public class SqlServerManager : IDatabaseManager, IAsyncDisposable
     public string MakeConnectionString(User user)
     {
         return
-            $"Server={Host};Database={user.Username};User Id={user.Username};Password={user.Password};TrustServerCertificate=True";
+            $"Server={Host},{Port};Database={user.Username};User Id={user.Username};Password={user.Password};TrustServerCertificate=True";
     }
 
     private static string EscapeIdentifier(string value)

@@ -17,6 +17,7 @@ var services = new Dictionary<AccountType, IAccountManager>
 };
 
 AnsiConsole.Clear();
+AnsiConsole.MarkupLine("DeTools - Create Users - v2.2");
 await AnsiConsole.Status().StartAsync("Проверяем сервера и доступы", async _ =>
 {
     var anyFailed = false;
