@@ -11,8 +11,6 @@ public static class Dialogues
         var groupName = AnsiConsole.Prompt(new TextPrompt<string>("Название группы:"));
         return Transliteration.CyrillicToLatin(groupName, Language.Russian)
             .Replace('-', '_')
-            .Replace("'", "")
-            .Replace("`", "")
             .ToUpper();
     }
 
@@ -67,11 +65,12 @@ public static class Dialogues
                 var groupListFilepath = AskGroupListFilepath();
                 var lines = File.ReadLines(groupListFilepath);
                 users.AddRange(lines.Where(x => !string.IsNullOrWhiteSpace(x))
-                    .Select(x => x.Split(','))
+                    .Select(x => x.Replace(',', ';').Replace("|", ";").Replace("\t", ""))
+                    .Select(x => x.Split(';'))
                     .Select(x => new Fio(x[0], x[1], x[2]))
                     .Select(x => (
                         username: Transliteration.CyrillicToLatin($"{x.Lastname}_{x.Firstname[0]}_{x.Middlename[0]}",
-                            Language.Russian),
+                            Language.Russian).Replace("'", "").Replace("`", ""),
                         fio: x)
                     )
                     .Select(x => new User($"{groupName}_{x.username}", Utils.GeneratePassword(), x.fio))
