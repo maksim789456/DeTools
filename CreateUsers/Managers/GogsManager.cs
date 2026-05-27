@@ -35,6 +35,7 @@ public class GogsManager : IAccountManager
     public string DumpName => "Git";
 
     public string Host => _gogsUrl;
+    public string Port => "";
 
     private readonly string _gogsUrl = Env.GetString("GOGS_URL");
     private readonly string _gogsEmail = Env.GetString("GIT_EMAIL", "de.test.ru");

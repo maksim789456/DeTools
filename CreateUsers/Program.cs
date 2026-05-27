@@ -73,7 +73,7 @@ AnsiConsole.MarkupLine("[green]✓ Все пользователи/БД созд
 var sb = new StringBuilder();
 foreach (var user in users)
 {
-    sb.AppendLine(new string('=', 20));
+    sb.AppendLine("========================================================================");
     if (user.Fio != null)
         sb.AppendLine($"{user.Fio.Lastname} {user.Fio.Firstname} {user.Fio.Middlename}");
     sb.AppendLine($"Логин: {user.Username}");
@@ -85,7 +85,7 @@ foreach (var user in users)
         var service = services[accountType];
         var str = $"{service.DumpName}: {service.Host}";
         if (service is IDatabaseManager _)
-            str += $" База данных: {user.Username}";
+            str += $":{service.Port} База данных: {user.Username}";
         sb.AppendLine(str);
     }
 
@@ -98,7 +98,6 @@ foreach (var user in users)
             sb.AppendLine($"{dbManager.DumpName}: {dbManager.MakeConnectionString(user)}");
         }
     }
-    sb.AppendLine(new string('=', 20));
     sb.AppendLine();
 }
 var exportFilename = $"{groupName}_users.txt";

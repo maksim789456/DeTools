@@ -9,7 +9,8 @@ public class SqlServerManager : IDatabaseManager, IAsyncDisposable
     public string Name => "SqlServer";
     public string DumpName => "Sql Server";
 
-    public string Host => Utils.ExtractHostFromConnectionString(_sqlServerConnectionString) ?? "";
+    public string Host => Env.GetString("SQLSERVER_HOST") ?? Utils.ExtractHostFromConnectionString(_sqlServerConnectionString) ?? "";
+    public string Port => "1433";
 
     private readonly string _sqlServerConnectionString = Env.GetString("SQLSERVER_CONNECTION_STRING");
     private SqlConnection _connection = null!;

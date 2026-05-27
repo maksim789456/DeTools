@@ -10,7 +10,8 @@ public partial class MySqlManager : IDatabaseManager, IAsyncDisposable
     public string Name => "MySql";
     public string DumpName => Name;
 
-    public string Host => Utils.ExtractHostFromConnectionString(_mySqlConnectionString) ?? "";
+    public string Host => Env.GetString("MYSQL_HOST") ?? Utils.ExtractHostFromConnectionString(_mySqlConnectionString) ?? "";
+    public string Port => "3306";
 
     private readonly string _mySqlConnectionString = Env.GetString("MYSQL_CONNECTION_STRING");
     private MySqlConnection _connection = null!;

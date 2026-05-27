@@ -10,7 +10,8 @@ public partial class PostgreSqlManager : IDatabaseManager, IAsyncDisposable
     public string Name => "PostgreSql";
     public string DumpName => Name;
 
-    public string Host => Utils.ExtractHostFromConnectionString(_postgreSqlConnectionString) ?? "";
+    public string Host => Env.GetString("POSTGRES_HOST") ?? Utils.ExtractHostFromConnectionString(_postgreSqlConnectionString) ?? "";
+    public string Port => "5432";
 
     private readonly string _postgreSqlConnectionString = Env.GetString("POSTGRES_CONNECTION_STRING");
     private NpgsqlConnection _connection = null!;
