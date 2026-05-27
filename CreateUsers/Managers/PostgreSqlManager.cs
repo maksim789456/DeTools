@@ -140,7 +140,7 @@ public partial class PostgreSqlManager : IDatabaseManager, IAsyncDisposable
 
     public string MakeConnectionString(User user)
     {
-        return $"User ID={user.Username.ToLower()};Password={user.Password};Host={Host};Port={Port};Database={user.Username};Pooling=true;Min Pool Size=0;Max Pool Size=100;Connection Lifetime=0;\n";
+        return $"User ID={user.Username.ToLower()};Password={user.Password};Host={Host};Port={Port};Database={user.Username};Pooling=true;Min Pool Size=0;Max Pool Size=100;Connection Lifetime=0;";
     }
 
     public void Dispose()

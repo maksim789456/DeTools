@@ -17,7 +17,7 @@ var services = new Dictionary<AccountType, IAccountManager>
 };
 
 AnsiConsole.Clear();
-AnsiConsole.MarkupLine("DeTools - Create Users - v2.2");
+AnsiConsole.MarkupLine("DeTools - Create Users - v2.2.1");
 await AnsiConsole.Status().StartAsync("Проверяем сервера и доступы", async _ =>
 {
     var anyFailed = false;
@@ -77,7 +77,10 @@ foreach (var user in users)
     sb.AppendLine("========================================================================");
     if (user.Fio != null)
         sb.AppendLine($"{user.Fio.Lastname} {user.Fio.Firstname} {user.Fio.Middlename}");
-    sb.AppendLine($"Логин: {user.Username}");
+    sb.AppendLine($"Логин: {user.Username}"
+                  + (accountTypes.Contains(AccountType.PostgreSql)
+                      ? $" (Логин для Postgre: {user.Username.ToLower()})"
+                      : ""));
     sb.AppendLine($"Пароль: {user.Password}");
     sb.AppendLine();
     sb.AppendLine("Сервисы:");
@@ -99,8 +102,8 @@ foreach (var user in users)
             sb.AppendLine($"{dbManager.DumpName}: {dbManager.MakeConnectionString(user)}");
         }
     }
-    sb.AppendLine();
 }
+
 var exportFilename = $"{groupName}_users.txt";
 File.WriteAllText(exportFilename, sb.ToString());
 AnsiConsole.MarkupLine($"[green] Логины и пароли пользователей выгружены в {exportFilename}[/]");
