@@ -82,7 +82,17 @@ else
     AnsiConsole.MarkupLine("[DarkOrange]Запущен тестовый режим, пользователи не будут созданы![/]");
 }
 
-TxtExport.Execute(services, accountTypes, groupName, users);
+var exportType = Dialogues.AskExportMode();
+switch (exportType)
+{
+    case ExportMode.TxtFile:
+        TxtExport.Execute(services, accountTypes, groupName, users);
+        break;
+    case ExportMode.OdtFile:
+        break;
+    default:
+        throw new ArgumentOutOfRangeException();
+}
 
 foreach (var manager in services.Values)
 {

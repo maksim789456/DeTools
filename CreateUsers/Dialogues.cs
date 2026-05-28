@@ -97,4 +97,11 @@ public static class Dialogues
             .Validate(path => !string.IsNullOrWhiteSpace(File.ReadAllText(path))
                 ? ValidationResult.Success()
                 : ValidationResult.Error("[red]Файл пустой[/]")));
+
+    public static ExportMode AskExportMode() => AnsiConsole.Prompt(
+        new SelectionPrompt<ExportMode>()
+            .Title("Выберете как экспортировать аккаунты:")
+            .UseConverter(x => Utils.EnumGetDescriptionConverter(x))
+            .AddChoices(Enum.GetValues<ExportMode>().Cast<ExportMode>())
+    );
 }
