@@ -18,7 +18,7 @@ var services = new Dictionary<AccountType, IAccountManager>
 };
 
 AnsiConsole.Clear();
-AnsiConsole.MarkupLine("DeTools - Create Users - v2.2.2");
+AnsiConsole.MarkupLine("DeTools - Create Users - v2.3");
 await AnsiConsole.Status().StartAsync("Проверяем сервера и доступы", async _ =>
 {
     var anyFailed = false;
@@ -89,6 +89,7 @@ switch (exportType)
         TxtExport.Execute(services, accountTypes, groupName, users);
         break;
     case ExportMode.OdtFile:
+        OdtExport.Execute(services,  accountTypes, groupName, users);
         break;
     default:
         throw new ArgumentOutOfRangeException();
