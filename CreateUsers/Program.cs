@@ -17,7 +17,7 @@ var services = new Dictionary<AccountType, IAccountManager>
 };
 
 AnsiConsole.Clear();
-AnsiConsole.MarkupLine("DeTools - Create Users - v2.2.1");
+AnsiConsole.MarkupLine("DeTools - Create Users - v2.2.2");
 await AnsiConsole.Status().StartAsync("Проверяем сервера и доступы", async _ =>
 {
     var anyFailed = false;
@@ -49,27 +49,37 @@ Dialogues.PrintUsers(users);
 
 var accountTypes = Dialogues.AskAccountTypes(services.Keys.ToArray());
 
-var tasks = users
-    .SelectMany(user => accountTypes.Select(accountType =>
-        (manager: services[accountType], user)))
-    .ToList();
+var testMode = !string.IsNullOrWhiteSpace(Environment.GetEnvironmentVariable("TEST_MODE"));
 
-foreach (var task in tasks)
+if (!testMode)
 {
-    if (task.manager is IDatabaseManager dbManager)
+    var tasks = users
+        .SelectMany(user => accountTypes.Select(accountType =>
+            (manager: services[accountType], user)))
+        .ToList();
+
+    foreach (var task in tasks)
     {
-        var dbRes = await dbManager.CreateDatabase(task.user.Username);
-        if (!dbRes)
+        if (task.manager is IDatabaseManager dbManager)
+        {
+            var dbRes = await dbManager.CreateDatabase(task.user.Username);
+            if (!dbRes)
+                AnsiConsole.MarkupLine(
+                    $"[red]Ошибка при создании базы данных {task.user.Username} в {task.manager.Name}[/]");
+        }
+
+        var userRes = await task.manager.CreateUser(task.user);
+        if (!userRes)
             AnsiConsole.MarkupLine(
-                $"[red]Ошибка при создании базы данных {task.user.Username} в {task.manager.Name}[/]");
+                $"[red]Ошибка при создании пользователя {task.user.Username} в {task.manager.Name}[/]");
     }
 
-    var userRes = await task.manager.CreateUser(task.user);
-    if (!userRes)
-        AnsiConsole.MarkupLine($"[red]Ошибка при создании пользователя {task.user.Username} в {task.manager.Name}[/]");
+    AnsiConsole.MarkupLine("[green]✓ Все пользователи/БД созданы[/]");
 }
-
-AnsiConsole.MarkupLine("[green]✓ Все пользователи/БД созданы[/]");
+else
+{
+    AnsiConsole.MarkupLine("[DarkOrange]Запущен тестовый режим, пользователи не будут созданы![/]");
+}
 
 var sb = new StringBuilder();
 foreach (var user in users)
@@ -88,8 +98,12 @@ foreach (var user in users)
     {
         var service = services[accountType];
         var str = $"{service.DumpName}: {service.Host}";
-        if (service is IDatabaseManager _)
-            str += $":{service.Port} База данных: {user.Username}";
+        if (service is IDatabaseManager dbManager)
+        {
+            str += dbManager is SqlServerManager ? "," : ":";
+            str += $"{service.Port} База данных: {user.Username}";
+        }
+
         sb.AppendLine(str);
     }
 
