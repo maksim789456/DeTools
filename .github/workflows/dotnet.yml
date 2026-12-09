@@ -5,10 +5,15 @@ on:
     tags:
       - '*'
 
+permissions:
+  contents: write
+
 jobs:
   build:
     strategy:
+      fail-fast: false
       matrix:
+        tool: ['GogsDownloader', 'DbChecker', 'CreateUsers']
         kind: ['linux', 'windows', 'macOS']
         include:
           - kind: linux
@@ -22,23 +27,23 @@ jobs:
             target: osx-x64
     runs-on: ${{ matrix.os }}
     steps:
-    - name: checkout
-      uses: actions/checkout@v3
-    - name: setup
-      uses: actions/setup-dotnet@v3
+    - name: Checkout
+      uses: actions/checkout@v4
+    - name: Setup .NET
+      uses: actions/setup-dotnet@v4
       with:
-        dotnet-version: 6.0.x
-    - name: restore
+        dotnet-version: 10.0.x
+    - name: Restore
       run: dotnet restore
-    - name: build
+    - name: Build
       shell: bash
       run: |
         # Define some variables for things we need
         tag=$(git describe --tags --abbrev=0)
-        release_name="GogsDownloader-$tag-${{ matrix.target }}"
+        release_name="${{ matrix.tool }}-$tag-${{ matrix.target }}"
 
-        # Build everything
-        dotnet publish GogsDownloader/GogsDownloader.csproj --framework net6.0 --runtime "${{ matrix.target }}" -c Release -o "$release_name"
+        # Build the tool for the current platform
+        dotnet publish "${{ matrix.tool }}/${{ matrix.tool }}.csproj" --framework net10.0 --runtime "${{ matrix.target }}" --self-contained true -c Release -o "$release_name"
 
         # Pack files
         if [ "${{ matrix.target }}" == "win-x64" ]; then
@@ -49,9 +54,27 @@ jobs:
 
         # Delete output directory
         rm -r "$release_name"
-    - name: Publish
-      uses: softprops/action-gh-release@v1
+    - name: Upload artifact
+      uses: actions/upload-artifact@v4
       with:
-        files: "GogsDownloader-*"
+        name: ${{ matrix.tool }}-${{ matrix.target }}
+        path: |
+          ${{ matrix.tool }}-*.zip
+          ${{ matrix.tool }}-*.tar.gz
+        if-no-files-found: error
+
+  release:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+    - name: Download artifacts
+      uses: actions/download-artifact@v4
+      with:
+        path: artifacts
+        merge-multiple: true
+    - name: Publish
+      uses: softprops/action-gh-release@v2
+      with:
+        files: artifacts/*
       env:
         GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
